@@ -304,6 +304,29 @@ function CarsPageEnhanced() {
   </section>
 }
 
+function HomesPageEnhanced() {
+  const [selectedCity, setSelectedCity] = useState('Todas')
+  const [searchTerm, setSearchTerm] = useState('')
+  const [selectedType, setSelectedType] = useState('Todas')
+  const [priceRange, setPriceRange] = useState([0, 4000000])
+  const [sortOrder, setSortOrder] = useState('recommended')
+  const getHomeType = (home) => home.title.includes('Apartamento') ? 'Piso' : home.title.includes('Local comercial') ? 'Local comercial' : 'Chalet'
+  const priceValue = (home) => Number(home.price.replace(/[^0-9]/g, ''))
+  const filteredHomes = homes.filter((home) => {
+    const matchesCity = selectedCity === 'Todas' || home.city === selectedCity
+    const matchesType = selectedType === 'Todas' || getHomeType(home) === selectedType
+    const matchesSearch = !searchTerm.trim() || `${home.title} ${home.meta} ${home.city} ${home.tag}`.toLowerCase().includes(searchTerm.trim().toLowerCase())
+    return matchesCity && matchesType && matchesSearch && priceValue(home) >= priceRange[0] && priceValue(home) <= priceRange[1]
+  })
+  const sortedHomes = [...filteredHomes].sort((a, b) => sortOrder === 'lowest' ? priceValue(a) - priceValue(b) : sortOrder === 'highest' ? priceValue(b) - priceValue(a) : 0)
+  const resetFilters = () => { setSelectedCity('Todas'); setSearchTerm(''); setSelectedType('Todas'); setPriceRange([0, 4000000]); setSortOrder('recommended') }
+  return <section className="cars-page homes-page">
+    <div className="cars-toolbar"><button className="save-search-button"><NotificationsNone fontSize="small" /> Guardar búsqueda</button><div className="active-filter-list"><Chip label={selectedCity === 'Todas' ? 'Todas las ciudades' : selectedCity} onDelete={() => setSelectedCity('Todas')} /><Chip label={selectedType === 'Todas' ? 'Todos los tipos' : selectedType} onDelete={() => setSelectedType('Todas')} /></div><button className="clear-filters" onClick={resetFilters}>Limpiar filtros</button></div>
+    <div className="cars-city-filter"><span>Filtrar por ciudad</span><div>{['Todas', 'Malabo', 'Bata'].map((city) => <button key={city} className={selectedCity === city ? 'selected' : ''} onClick={() => setSelectedCity(city)}>{city}</button>)}</div></div>
+    <div className="cars-layout"><aside className="cars-filter-panel"><div className="filter-panel-title"><strong><Tune fontSize="small" /> Filtros rápidos</strong><ExpandMore fontSize="small" /></div><TextField fullWidth multiline minRows={3} value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="¿Qué vivienda buscas? Piso, chalet..." size="small" /><button className="quick-filter-submit">Buscar vivienda</button><div className="filter-note">Busca por tipo, zona o característica</div><div className="quick-price-filter"><div><strong>Precio</strong><span>{priceRange[0].toLocaleString('es-ES')} - {priceRange[1].toLocaleString('es-ES')} XAF/mes</span></div><Slider value={priceRange} onChange={(_, value) => setPriceRange(value)} min={0} max={4000000} step={50000} valueLabelDisplay="auto" /></div><div className="quick-location-filter"><strong><LocationOn fontSize="small" /> Ubicación</strong><div>{['Malabo', 'Bata'].map((city) => <button key={city} className={selectedCity === city ? 'selected' : ''} onClick={() => setSelectedCity(city)}>{city}</button>)}</div></div><div className="quick-home-type-filter"><strong>Tipo de vivienda</strong><div>{['Chalet', 'Piso'].map((homeType) => <button key={homeType} className={selectedType === homeType ? 'selected' : ''} onClick={() => setSelectedType(selectedType === homeType ? 'Todas' : homeType)}>{homeType}</button>)}</div></div><button className="filter-group">Habitaciones<ExpandMore fontSize="small" /></button><button className="filter-group">Servicios y extras<ExpandMore fontSize="small" /></button></aside><div className="cars-results"><div className="cars-results-head"><div><span className="eyebrow">VIVIENDAS VERIFICADAS</span><h1>Casas y pisos en Guinea Ecuatorial</h1></div><div className="cars-location"><LocationOn fontSize="small" /> Guinea Ecuatorial</div></div><div className="cars-results-meta"><span>{filteredHomes.length} viviendas encontradas</span><label className="cars-sort-control">Ordenar por:<select value={sortOrder} onChange={(event) => setSortOrder(event.target.value)}><option value="recommended">Recomendadas</option><option value="lowest">Menor precio</option><option value="highest">Mayor precio</option></select></label></div><div className="listing-grid directory-grid homes-grid">{sortedHomes.map((home) => <Card key={home.slug} item={home} kind="homes" />)}</div>{filteredHomes.length === 0 && <div className="empty-state">No hay viviendas con esos filtros.</div>}</div></div>
+  </section>
+}
+
 function DirectoryPage({ type }) {
   const isBusiness = type === 'business'
   const data = isBusiness ? businesses : type === 'cars' ? cars : homes
@@ -342,6 +365,6 @@ function MobileNav() {
 
 function CarDetailRoute() { const { carId } = useParams(); return <CarDetailGalleryReference carId={carId} /> }
 
-function App() { return <ThemeProvider theme={portalTheme}><Layout><Routes><Route path="/" element={<HomeShowcase />} /><Route path="/inmobiliarias" element={<DirectoryPage type="homes" />} /><Route path="/inmobiliarias/:propertyId" element={<PropertyDetail />} /><Route path="/alquileres" element={<DirectoryPage type="homes" />} /><Route path="/coches" element={<CarsPageEnhanced />} /><Route path="/coches/:carId" element={<CarDetailRoute />} /><Route path="/negocios" element={<DirectoryPage type="business" />} /><Route path="/publicar" element={<PublishPage />} /><Route path="/acceso" element={<AccessPage />} /><Route path="/guardados" element={<SavedPage />} /></Routes></Layout></ThemeProvider> }
+function App() { return <ThemeProvider theme={portalTheme}><Layout><Routes><Route path="/" element={<HomeShowcase />} /><Route path="/inmobiliarias" element={<HomesPageEnhanced />} /><Route path="/inmobiliarias/:propertyId" element={<PropertyDetail />} /><Route path="/alquileres" element={<HomesPageEnhanced />} /><Route path="/coches" element={<CarsPageEnhanced />} /><Route path="/coches/:carId" element={<CarDetailRoute />} /><Route path="/negocios" element={<DirectoryPage type="business" />} /><Route path="/publicar" element={<PublishPage />} /><Route path="/acceso" element={<AccessPage />} /><Route path="/guardados" element={<SavedPage />} /></Routes></Layout></ThemeProvider> }
 
 createRoot(document.getElementById('root')).render(<React.StrictMode><BrowserRouter><App /></BrowserRouter></React.StrictMode>)

@@ -24,3 +24,10 @@
 .quick-location-filter > div { display: flex; gap: 8px; margin-top: 10px; }
 .quick-location-filter button { flex: 1; padding: 8px 7px; color: #3b4b42; background: #f3f6f3; border: 1px solid #d5ddd7; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer; }
 .quick-location-filter button.selected { color: #fff; background: #294c40; border-color: #294c40; }
+.quick-home-type-filter { margin: 18px 0 4px; padding: 14px 0 4px; border-top: 1px solid #e1e7e2; }
+.quick-home-type-filter > strong { display: block; color: #23332c; font-size: 13px; }
+.quick-home-type-filter > div { display: flex; gap: 8px; margin-top: 10px; }
+.quick-home-type-filter button { flex: 1; padding: 8px 7px; color: #3b4b42; background: #f3f6f3; border: 1px solid #d5ddd7; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer; }
+.quick-home-type-filter button.selected { color: #fff; background: #294c40; border-color: #294c40; }
+.homes-grid .listing-card { height: 100%; }
+.homes-grid .card-image { height: 210px; }
