@@ -35,11 +35,12 @@ if (typeof window !== 'undefined') {
       const normalizedCars = remoteCars.map((car) => ({
         ...car,
         name: car.title,
-        price: car.priceXaf,
+        price: `${new Intl.NumberFormat('es-ES').format(car.priceXaf)} XAF`,
         location: car.city,
         image: car.imageUrl,
         images: [car.imageUrl],
         mileage: car.mileageKm,
+        meta: `${car.year} · ${new Intl.NumberFormat('es-ES').format(car.mileageKm)} km`,
       }))
       cars.splice(0, cars.length, ...normalizedCars)
       window.dispatchEvent(new Event('cars-api-updated'))
