@@ -10,6 +10,16 @@ import jakarta.persistence.Table;
 @Table(name = "cars")
 public class Car {
 
+    public void setSlug(String slug) { this.slug = slug; }
+    public void setTitle(String title) { this.title = title; }
+    public void setCity(String city) { this.city = city; }
+    public void setDescription(String description) { this.description = description; }
+    public void setPriceXaf(Long priceXaf) { this.priceXaf = priceXaf; }
+    public void setYear(Integer year) { this.year = year; }
+    public void setMileageKm(Integer mileageKm) { this.mileageKm = mileageKm; }
+    public void setTag(String tag) { this.tag = tag; }
+    public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
