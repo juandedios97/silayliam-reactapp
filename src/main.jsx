@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { AppBar, Badge, BottomNavigation, BottomNavigationAction, Card as MuiCard, CardActionArea, CardContent, CardMedia, Chip, IconButton, InputAdornment, Paper, Slider, TextField, ThemeProvider, Toolbar, createTheme } from '@mui/material'
