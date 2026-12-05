@@ -27,7 +27,11 @@
 .showcase-header-actions .MuiIconButton-root { color: #fff; border: 1px solid rgba(255,255,255,.2); width: 42px; height: 42px; }
 .showcase-order-button { background: #f5f5f1; color: #202526; border-radius: 24px; padding: 13px 22px; font-size: 13px; font-weight: 800; }
 
-.showcase-page { padding: 0 0 70px; }
+.showcase-page { padding: 0 0 70px; display: flex; flex-direction: column; }
+.showcase-page > .showcase-hero { order: 1; }
+.showcase-page > .showcase-listing-section:not(.showcase-listing-cars) { order: 2; }
+.showcase-page > .showcase-quick-links { order: 3; margin-top: 58px; }
+.showcase-page > .showcase-listing-cars { order: 4; }
 .showcase-hero {
   width: 95%;
   max-width: 1440px;
