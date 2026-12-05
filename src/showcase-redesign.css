@@ -1,0 +1,122 @@
+.showcase-shell,
+.showcase-page {
+  background: #dfe1e0;
+}
+
+.showcase-shell { padding: 28px 5vw 0; }
+.showcase-header {
+  width: 95%;
+  max-width: 1440px;
+  min-height: 76px;
+  margin: 0 auto;
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  gap: 42px;
+  color: #f8f8f4;
+  background: #292d2f;
+  border-radius: 30px 30px 0 0;
+}
+.showcase-logo { color: #fff; display: inline-flex; align-items: baseline; gap: 3px; font-size: 15px; letter-spacing: -.05em; }
+.showcase-logo span { font-weight: 700; }
+.showcase-logo b { color: #e4f20d; font-weight: 800; }
+.showcase-header nav { display: flex; gap: 28px; flex: 1; }
+.showcase-header nav a { color: #eef0ed; font-size: 14px; font-weight: 600; }
+.showcase-header nav a:hover { color: #e4f20d; }
+.showcase-header-actions { display: flex; align-items: center; gap: 8px; }
+.showcase-header-actions .MuiIconButton-root { color: #fff; border: 1px solid rgba(255,255,255,.2); width: 42px; height: 42px; }
+.showcase-order-button { background: #f5f5f1; color: #202526; border-radius: 24px; padding: 13px 22px; font-size: 13px; font-weight: 800; }
+
+.showcase-page { padding: 0 0 70px; }
+.showcase-hero {
+  width: 95%;
+  max-width: 1440px;
+  min-height: 650px;
+  margin: 0 auto;
+  position: relative;
+  overflow: hidden;
+  padding: 28px 28px 24px;
+  color: #f8f8f4;
+  background: radial-gradient(circle at 54% 60%, #414547 0, #2c3032 38%, #24282a 78%);
+  border-radius: 0 0 30px 30px;
+  box-sizing: border-box;
+}
+.showcase-hero * { box-sizing: border-box; }
+.showcase-hero-topline { display: flex; justify-content: space-between; color: #aeb3ae; font-size: 10px; font-weight: 800; letter-spacing: .14em; }
+.showcase-hero-copy { position: relative; z-index: 2; max-width: 520px; margin-left: 20px; padding-top: 54px; }
+.showcase-kicker { color: #e4f20d; font-size: 12px; font-weight: 800; letter-spacing: .12em; }
+.showcase-hero h1 { max-width: 520px; margin: 10px 0 10px; color: #f7f7f4; font-size: clamp(38px, 4.8vw, 60px); line-height: .98; letter-spacing: -.06em; overflow-wrap: anywhere; }
+.showcase-meta { display: flex; gap: 20px; color: #bbc0ba; font-size: 13px; }
+.showcase-description { position: absolute; z-index: 2; right: 40px; top: 125px; width: 245px; color: #c1c5c0; font-size: 17px; line-height: 1.5; }
+.showcase-description a { display: inline-block; margin-top: 10px; color: #e4f20d; font-weight: 800; }
+.showcase-description a span { font-size: 18px; }
+.showcase-visual { position: absolute; z-index: 1; left: 8%; right: 8%; top: 145px; height: 300px; display: flex; align-items: center; justify-content: center; }
+.showcase-visual::before { content: ''; position: absolute; width: 72%; height: 32%; bottom: 4%; border-radius: 50%; background: rgba(0,0,0,.52); filter: blur(25px); }
+.showcase-visual img { position: relative; max-width: 86%; max-height: 370px; width: auto; border-radius: 22px; object-fit: cover; filter: saturate(1.08) drop-shadow(0 26px 26px rgba(0,0,0,.42)); transition: opacity .25s ease, transform .25s ease; }
+.showcase-price { position: absolute; z-index: 2; left: 28px; bottom: 128px; display: flex; flex-direction: column; align-items: flex-start; }
+.showcase-price small { color: #b7bcb7; font-size: 12px; }
+.showcase-price strong { margin: 3px 0 14px; color: #fff; font-size: 35px; letter-spacing: -.05em; }
+.showcase-primary { padding: 12px 19px; color: #222; background: #e4f20d; border-radius: 24px; font-size: 12px; font-weight: 800; }
+.showcase-controls { position: absolute; z-index: 2; right: 35px; bottom: 133px; display: flex; align-items: center; gap: 12px; }
+.showcase-controls button { width: 38px; height: 38px; color: #fff; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.2); border-radius: 50%; font-size: 18px; cursor: pointer; }
+.showcase-controls span { color: #e4f20d; font-size: 12px; font-weight: 800; }
+.showcase-controls i { color: #a8ada8; font-style: normal; }
+.showcase-stats { position: absolute; left: 28px; right: 28px; bottom: 22px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.showcase-stats > div { min-height: 64px; padding: 13px 15px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.08); border-radius: 16px; }
+.showcase-stats small, .showcase-stats b { display: block; }
+.showcase-stats small { color: #9da39e; font-size: 10px; }
+.showcase-stats b { margin-top: 5px; color: #fff; font-size: 13px; }
+.showcase-quick-links { width: 88%; max-width: 1100px; margin: 28px auto 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px; }
+.showcase-quick-links a { min-height: 300px; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 28px; overflow: hidden; color: #fff; text-align: center; background-position: center; background-size: cover; border-radius: 24px; }
+.showcase-quick-links a::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20,25,25,.2), rgba(20,25,25,.78)); }
+.showcase-quick-links a > * { position: relative; z-index: 1; }
+.showcase-quick-links a > span:nth-child(2) { flex: none; }
+.showcase-quick-links small, .showcase-quick-links b { display: block; }
+.showcase-quick-links small { color: #e2e5df; font-size: 14px; }
+.showcase-quick-links b { margin-top: 8px; font-size: 24px; letter-spacing: -.04em; }
+.showcase-quick-icon { width: 82px; height: 82px; display: grid; place-items: center; color: #e4f20d; background: #292d2f; border-radius: 50%; }
+.showcase-quick-icon svg { font-size: 42px; }
+.showcase-quick-links a > span:last-child { position: absolute; right: 24px; bottom: 20px; color: #fff; font-size: 24px; }
+.showcase-listing-section { width: 95%; max-width: 1440px; margin: 58px auto 0; }
+.showcase-listing-section .section-header { margin-bottom: 22px; }
+.showcase-listing-section .listing-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.showcase-listing-cars { padding-top: 12px; }
+
+@media (max-width: 800px) {
+  .showcase-shell { padding: 0; }
+  .showcase-header { width: 100%; min-height: 64px; padding: 0 16px; border-radius: 0; gap: 12px; }
+  .showcase-header nav { display: none; }
+  .showcase-header-actions { margin-left: auto; }
+  .showcase-header-actions .MuiIconButton-root { width: 36px; height: 36px; }
+  .showcase-order-button { padding: 10px 13px; }
+  .showcase-page { padding: 0 0 42px; }
+  .showcase-hero { width: 100%; min-height: 900px; padding: 20px 18px; border-radius: 0 0 24px 24px; }
+  .showcase-hero-topline { font-size: 8px; }
+  .showcase-hero-copy { margin-left: 0; padding-top: 38px; }
+  .showcase-hero h1 { max-width: 300px; font-size: clamp(34px, 10vw, 48px); }
+  .showcase-meta { flex-wrap: wrap; gap: 8px 14px; }
+  .showcase-description { position: relative; top: auto; right: auto; width: min(100%, 300px); margin-top: 22px; font-size: 17px; }
+  .showcase-visual { left: 0; right: 0; top: 345px; height: 220px; }
+  .showcase-visual img { max-width: 94%; max-height: 280px; }
+  .showcase-price { left: 18px; bottom: 165px; }
+  .showcase-price strong { font-size: 28px; }
+  .showcase-controls { right: 18px; bottom: 178px; }
+  .showcase-stats { left: 18px; right: 18px; bottom: 18px; grid-template-columns: repeat(2, 1fr); }
+  .showcase-stats > div { min-height: 55px; padding: 10px 12px; }
+  .showcase-quick-links, .showcase-listing-section { width: calc(100% - 24px); }
+  .showcase-quick-links { grid-template-columns: 1fr; gap: 12px; }
+  .showcase-quick-links a { min-height: 260px; }
+  .showcase-quick-links b { font-size: 22px; }
+  .showcase-listing-section { margin-top: 38px; }
+  .showcase-listing-section .listing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+}
+
+@media (min-width: 801px) and (max-width: 1100px) {
+  .showcase-hero { min-height: 790px; }
+  .showcase-hero-copy { max-width: 54%; margin-left: 12px; }
+  .showcase-hero h1 { max-width: 100%; font-size: clamp(34px, 5vw, 52px); }
+  .showcase-description { top: 142px; right: 24px; width: 220px; font-size: 15px; }
+  .showcase-visual { left: 7%; right: 7%; top: 280px; height: 250px; }
+  .showcase-price { bottom: 145px; }
+  .showcase-controls { bottom: 150px; }
+}
