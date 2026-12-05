@@ -22,6 +22,33 @@ const cars = [
   { slug: 'nissan-patrol', title: 'Nissan Patrol', city: 'Bata', meta: '2023 · 12.800 km · Disponible para importar', price: '22.750.000 XAF', image: 'https://images.unsplash.com/photo-1590362891991-f776e747a588?auto=format&fit=crop&w=900&q=85', tag: 'Como nuevo' },
 ]
 
+const CAR_API_URL = 'http://localhost:8080/api/cars'
+
+if (typeof window !== 'undefined') {
+  fetch(CAR_API_URL)
+    .then((response) => {
+      if (!response.ok) throw new Error(`Cars API error: ${response.status}`)
+      return response.json()
+    })
+    .then((remoteCars) => {
+      if (!Array.isArray(remoteCars) || remoteCars.length === 0) return
+      const normalizedCars = remoteCars.map((car) => ({
+        ...car,
+        name: car.title,
+        price: car.priceXaf,
+        location: car.city,
+        image: car.imageUrl,
+        images: [car.imageUrl],
+        mileage: car.mileageKm,
+      }))
+      cars.splice(0, cars.length, ...normalizedCars)
+      window.dispatchEvent(new Event('cars-api-updated'))
+    })
+    .catch(() => {
+      // Keep the local catalog as a visual fallback while the API is offline.
+    })
+}
+
 const homes = [
   { slug: 'apartamento-malabo-ii', title: 'Apartamento moderno en Malabo II', city: 'Malabo', meta: '3 habitaciones · Amueblado · Malabo', price: '850.000 XAF/mes', image: 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=900&q=85', tag: 'Inmobiliaria verificada' },
   { slug: 'casa-familiar-bata', title: 'Casa familiar en Bata', city: 'Bata', meta: '4 habitaciones · Garaje · Bata', price: '1.200.000 XAF/mes', image: 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=900&q=85', tag: 'Muy solicitada' },
@@ -284,6 +311,13 @@ function CarsPage() {
 }
 
 function CarsPageEnhanced() {
+  const [, refreshCars] = useState(0)
+
+  useEffect(() => {
+    const handleCarsUpdate = () => refreshCars((value) => value + 1)
+    window.addEventListener('cars-api-updated', handleCarsUpdate)
+    return () => window.removeEventListener('cars-api-updated', handleCarsUpdate)
+  }, [])
   const [selectedCity, setSelectedCity] = useState('Todas')
   const [searchTerm, setSearchTerm] = useState('')
   const [priceRange, setPriceRange] = useState([0, 30000000])
