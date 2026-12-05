@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { AppBar, Badge, BottomNavigation, BottomNavigationAction, Card as MuiCard, CardActionArea, CardContent, CardMedia, Chip, IconButton, InputAdornment, Paper, TextField, ThemeProvider, Toolbar, createTheme } from '@mui/material'
+import { AppBar, Badge, BottomNavigation, BottomNavigationAction, Card as MuiCard, CardActionArea, CardContent, CardMedia, Chip, IconButton, InputAdornment, Paper, Slider, TextField, ThemeProvider, Toolbar, createTheme } from '@mui/material'
 import { Business, DirectionsCar, Home as HomeIcon, Search as SearchIcon, ShoppingCart, FavoriteBorder, Star, Verified, MoreVert, Share, Tune, ExpandMore, NotificationsNone, LocationOn, CalendarMonth, CompareArrows, Delete } from '@mui/icons-material'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faArrowLeft } from '@fortawesome/free-solid-svg-icons'
@@ -243,11 +243,14 @@ function CarsPage() {
   const [savedCars, setSavedCars] = useState([])
   const [sortOrder, setSortOrder] = useState('recommended')
   const [searchTerm, setSearchTerm] = useState('')
+  const [priceRange, setPriceRange] = useState([0, 30000000])
   const normalizedSearch = searchTerm.trim().toLowerCase()
   const filteredCars = cars.filter((car) => {
     const matchesCity = selectedCity === 'Todas' || car.city === selectedCity
+    const price = Number(car.price.replace(/[^0-9]/g, ''))
+    const matchesPrice = price >= priceRange[0] && price <= priceRange[1]
     const searchableText = `${car.title} ${car.meta} ${car.city} ${car.tag}`.toLowerCase()
-    return matchesCity && (!normalizedSearch || searchableText.includes(normalizedSearch))
+    return matchesCity && matchesPrice && (!normalizedSearch || searchableText.includes(normalizedSearch))
   })
   const sortedCars = [...filteredCars].sort((a, b) => {
     if (sortOrder === 'lowest') return Number(a.price.replace(/[^0-9]/g, '')) - Number(b.price.replace(/[^0-9]/g, ''))
@@ -259,6 +262,27 @@ function CarsPage() {
     <div className="cars-toolbar"><button className="save-search-button"><NotificationsNone fontSize="small" /> Guardar búsqueda</button><div className="active-filter-list"><Chip label={selectedYear} onDelete={() => setSelectedYear('Todos los años')} /><Chip label={selectedCity === 'Todas' ? 'Todas las ciudades' : selectedCity} onDelete={() => setSelectedCity('Todas')} /><Chip label="Venta local e importación" onDelete={() => {}} /></div><button className="clear-filters" onClick={() => { setSelectedCity('Todas'); setSelectedYear('Todos los años'); setSearchTerm('') }}>Limpiar filtros</button></div>
     <div className="cars-city-filter"><span>Filtrar por ciudad</span><div>{['Todas', 'Malabo', 'Bata'].map((city) => <button key={city} className={selectedCity === city ? 'selected' : ''} onClick={() => setSelectedCity(city)}>{city}</button>)}</div></div>
     <div className="cars-layout"><aside className="cars-filter-panel"><div className="filter-panel-title"><strong><Tune fontSize="small" /> Filtros rápidos</strong><ExpandMore fontSize="small" /></div><TextField fullWidth multiline minRows={3} value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="¿Qué coche buscas? Toyota, Mercedes..." size="small" /><button className="quick-filter-submit" onClick={() => setSearchTerm(searchTerm.trim())}>Buscar coche</button><div className="filter-note">Busca por marca, modelo o ciudad</div>{['Tipo de coche', 'Marca y modelo', 'Precio', 'Servicios online', 'Ubicación', 'Vendedores'].map((filter) => <button className="filter-group" key={filter}>{filter}<ExpandMore fontSize="small" /></button>)}<div className="filter-group filter-year"><span><CalendarMonth fontSize="small" /> Año</span><ExpandMore fontSize="small" /><button onClick={() => setSelectedYear('Desde 2015')}>{selectedYear}</button><button>Hasta <span>›</span></button></div></aside><div className="cars-results"><div className="cars-results-head"><div><span className="eyebrow">COCHES VERIFICADOS</span><h1>Coches nuevos y de ocasión</h1></div><div className="cars-location"><LocationOn fontSize="small" /> Guinea Ecuatorial</div></div><div className="cars-results-meta"><span>{filteredCars.length} coches encontrados</span><label className="cars-sort-control">Ordenar por:<select value={sortOrder} onChange={(event) => setSortOrder(event.target.value)}><option value="recommended">Recomendados</option><option value="lowest">Menor precio</option><option value="highest">Mayor precio</option></select></label></div><div className="cars-grid">{sortedCars.map((car) => <CarResultCardSafe key={car.slug} car={car} onSave={toggleSave} />)}</div>{filteredCars.length === 0 && <div className="empty-state">No hay coches con esos filtros.</div>}</div></div>
+  </section>
+}
+
+function CarsPageEnhanced() {
+  const [selectedCity, setSelectedCity] = useState('Todas')
+  const [searchTerm, setSearchTerm] = useState('')
+  const [priceRange, setPriceRange] = useState([0, 30000000])
+  const [sortOrder, setSortOrder] = useState('recommended')
+  const cityMatches = (car) => selectedCity === 'Todas' || car.city === selectedCity
+  const searchMatches = (car) => !searchTerm.trim() || `${car.title} ${car.meta} ${car.city} ${car.tag}`.toLowerCase().includes(searchTerm.trim().toLowerCase())
+  const priceMatches = (car) => { const price = Number(car.price.replace(/[^0-9]/g, '')); return price >= priceRange[0] && price <= priceRange[1] }
+  const filteredCars = cars.filter((car) => cityMatches(car) && searchMatches(car) && priceMatches(car))
+  const sortedCars = [...filteredCars].sort((a, b) => {
+    const priceA = Number(a.price.replace(/[^0-9]/g, ''))
+    const priceB = Number(b.price.replace(/[^0-9]/g, ''))
+    return sortOrder === 'lowest' ? priceA - priceB : sortOrder === 'highest' ? priceB - priceA : 0
+  })
+  return <section className="cars-page">
+    <div className="cars-toolbar"><button className="save-search-button"><NotificationsNone fontSize="small" /> Guardar búsqueda</button><div className="active-filter-list"><Chip label={selectedCity === 'Todas' ? 'Todas las ciudades' : selectedCity} onDelete={() => setSelectedCity('Todas')} /><Chip label="Venta local e importación" /></div><button className="clear-filters" onClick={() => { setSelectedCity('Todas'); setSearchTerm(''); setPriceRange([0, 30000000]); setSortOrder('recommended') }}>Limpiar filtros</button></div>
+    <div className="cars-city-filter"><span>Filtrar por ciudad</span><div>{['Todas', 'Malabo', 'Bata'].map((city) => <button key={city} className={selectedCity === city ? 'selected' : ''} onClick={() => setSelectedCity(city)}>{city}</button>)}</div></div>
+    <div className="cars-layout"><aside className="cars-filter-panel"><div className="filter-panel-title"><strong><Tune fontSize="small" /> Filtros rápidos</strong><ExpandMore fontSize="small" /></div><TextField fullWidth multiline minRows={3} value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="¿Qué coche buscas? Toyota, Mercedes..." size="small" /><button className="quick-filter-submit">Buscar coche</button><div className="filter-note">Busca por marca, modelo o ciudad</div><div className="quick-price-filter"><div><strong>Precio</strong><span>{priceRange[0].toLocaleString('es-ES')} - {priceRange[1].toLocaleString('es-ES')} XAF</span></div><Slider value={priceRange} onChange={(_, value) => setPriceRange(value)} min={0} max={30000000} step={500000} valueLabelDisplay="auto" /></div><div className="quick-location-filter"><strong><LocationOn fontSize="small" /> Ubicación</strong><div>{['Malabo', 'Bata'].map((city) => <button key={city} className={selectedCity === city ? 'selected' : ''} onClick={() => setSelectedCity(city)}>{city}</button>)}</div></div><button className="filter-group">Marca y modelo<ExpandMore fontSize="small" /></button><button className="filter-group">Servicios online<ExpandMore fontSize="small" /></button><button className="filter-group">Vendedores<ExpandMore fontSize="small" /></button></aside><div className="cars-results"><div className="cars-results-head"><div><span className="eyebrow">COCHES VERIFICADOS</span><h1>Coches nuevos y de ocasión</h1></div><div className="cars-location"><LocationOn fontSize="small" /> Guinea Ecuatorial</div></div><div className="cars-results-meta"><span>{filteredCars.length} coches encontrados</span><label className="cars-sort-control">Ordenar por:<select value={sortOrder} onChange={(event) => setSortOrder(event.target.value)}><option value="recommended">Recomendados</option><option value="lowest">Menor precio</option><option value="highest">Mayor precio</option></select></label></div><div className="cars-grid">{sortedCars.map((car) => <CarResultCardSafe key={car.slug} car={car} onSave={() => {}} />)}</div>{filteredCars.length === 0 && <div className="empty-state">No hay coches con esos filtros.</div>}</div></div>
   </section>
 }
 
@@ -300,6 +324,6 @@ function MobileNav() {
 
 function CarDetailRoute() { const { carId } = useParams(); return <CarDetailReference carId={carId} /> }
 
-function App() { return <ThemeProvider theme={portalTheme}><Layout><Routes><Route path="/" element={<HomeShowcase />} /><Route path="/inmobiliarias" element={<DirectoryPage type="homes" />} /><Route path="/inmobiliarias/:propertyId" element={<PropertyDetail />} /><Route path="/alquileres" element={<DirectoryPage type="homes" />} /><Route path="/coches" element={<CarsPage />} /><Route path="/coches/:carId" element={<CarDetailRoute />} /><Route path="/negocios" element={<DirectoryPage type="business" />} /><Route path="/publicar" element={<PublishPage />} /><Route path="/acceso" element={<AccessPage />} /><Route path="/guardados" element={<SavedPage />} /></Routes></Layout></ThemeProvider> }
+function App() { return <ThemeProvider theme={portalTheme}><Layout><Routes><Route path="/" element={<HomeShowcase />} /><Route path="/inmobiliarias" element={<DirectoryPage type="homes" />} /><Route path="/inmobiliarias/:propertyId" element={<PropertyDetail />} /><Route path="/alquileres" element={<DirectoryPage type="homes" />} /><Route path="/coches" element={<CarsPageEnhanced />} /><Route path="/coches/:carId" element={<CarDetailRoute />} /><Route path="/negocios" element={<DirectoryPage type="business" />} /><Route path="/publicar" element={<PublishPage />} /><Route path="/acceso" element={<AccessPage />} /><Route path="/guardados" element={<SavedPage />} /></Routes></Layout></ThemeProvider> }
 
 createRoot(document.getElementById('root')).render(<React.StrictMode><BrowserRouter><App /></BrowserRouter></React.StrictMode>)
