@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/properties")
-@CrossOrigin(origins = "http://localhost:5173")
+@CrossOrigin(origins = {"http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:5174", "http://127.0.0.1:5174"}, allowCredentials = "true")
 @SuppressWarnings("null")
 public class PropertyController {
     private final PropertyRepository propertyRepository;
@@ -38,9 +38,7 @@ public class PropertyController {
 
     @GetMapping("/{slug}")
     public ResponseEntity<Property> findBySlug(@PathVariable String slug) {
-        return propertyRepository.findAll().stream()
-                .filter(property -> property.getSlug().equalsIgnoreCase(slug))
-                .findFirst()
+        return propertyRepository.findBySlugIgnoreCase(slug)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }

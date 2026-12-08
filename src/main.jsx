@@ -321,11 +321,12 @@ function AccessPage() {
   const [form, setForm] = useState({ email: '', password: '' })
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
+  const [activePanel, setActivePanel] = useState('')
   const updateField = (event) => setForm((current) => ({ ...current, [event.target.name]: event.target.value }))
   const submitLogin = async (event) => {
     event.preventDefault(); setError(''); setSaving(true)
     try {
-      const response = await fetch('http://localhost:8080/api/users/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(form) })
+const response = await fetch('http://localhost:8080/api/users/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify(form) })
       const result = await response.json()
       if (!response.ok) throw new Error(result.message || 'No se pudo iniciar sesión.')
       localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(result))
@@ -376,6 +377,8 @@ function RegisterPage() {
 
 function SavedPage() {
   const [saved, setSaved] = useState(() => readSavedAnnouncements())
+  const [orderOpen, setOrderOpen] = useState(false)
+  const [orderMessage, setOrderMessage] = useState('')
   const refresh = () => setSaved(readSavedAnnouncements())
   useEffect(() => {
     window.addEventListener('portal-saved-updated', refresh)
@@ -391,7 +394,7 @@ function SavedPage() {
     window.dispatchEvent(new Event('portal-saved-updated'))
   }
   if (!total) return <section className="access-page"><div className="access-card"><span className="auth-heart">♡</span><span className="eyebrow">TUS GUARDADOS</span><h1>Aún no tienes favoritos</h1><p>Guarda coches y viviendas para volver a encontrarlos fácilmente.</p><Link to="/coches" className="primary-action">Explorar coches</Link></div></section>
-  return <section className="saved-page"><div className="saved-page-header"><div><span className="eyebrow">TUS GUARDADOS</span><h1>Tu carrito de anuncios</h1><p>{total} {total === 1 ? 'anuncio guardado' : 'anuncios guardados'} para preparar tu pedido.</p></div><button className="primary-action" onClick={() => alert('Módulo de pedido próximamente')}>Crear pedido</button></div><div className="saved-grid">{[...savedCars.map((item) => ({ item, kind: 'car' })), ...savedHomes.map((item) => ({ item, kind: 'home' }))].map(({ item, kind }) => <article className="saved-card" key={`${kind}-${item.slug}`}><Link to={kind === 'car' ? `/coches/${item.slug}` : `/inmobiliarias/${item.slug}`}><img src={item.image} alt={item.title} /><div><span className="eyebrow">{kind === 'car' ? 'COCHE' : 'VIVIENDA'}</span><h2>{item.title}</h2><p>{item.meta}</p><strong>{item.price}</strong></div></Link><button className="saved-remove" onClick={() => removeSaved(kind, item.slug)}>Eliminar</button></article>)}</div></section>
+  return <section className="saved-page"><div className="saved-page-header"><div><span className="eyebrow">TUS GUARDADOS</span><h1>Tu carrito de anuncios</h1><p>{total} {total === 1 ? 'anuncio guardado' : 'anuncios guardados'} para preparar tu pedido.</p></div><button className="primary-action" onClick={() => { setOrderMessage(''); setOrderOpen(true) }}>Crear pedido</button></div><div className="saved-grid">{[...savedCars.map((item) => ({ item, kind: 'car' })), ...savedHomes.map((item) => ({ item, kind: 'home' }))].map(({ item, kind }) => <article className="saved-card" key={`${kind}-${item.slug}`}><Link to={kind === 'car' ? `/coches/${item.slug}` : `/inmobiliarias/${item.slug}`}><img src={item.image} alt={item.title} /><div><span className="eyebrow">{kind === 'car' ? 'COCHE' : 'VIVIENDA'}</span><h2>{item.title}</h2><p>{item.meta}</p><strong>{item.price}</strong></div></Link><button className="saved-remove" onClick={() => removeSaved(kind, item.slug)}>Eliminar</button></article>)}</div>{orderOpen && <div className="order-modal-backdrop"><div className="order-modal"><button className="order-modal-close" onClick={() => setOrderOpen(false)}>×</button><span className="eyebrow">NUEVO PEDIDO</span><h2>Solicitar información</h2><p>Selecciona tus anuncios guardados y nos pondremos en contacto contigo.</p><label>Mensaje<textarea placeholder="Cuéntanos qué necesitas..." id="order-message" /></label><button className="primary-action" onClick={async () => { const session = getPortalSession(); if (!session) { setOrderMessage('Debes iniciar sesión para crear un pedido.'); return } const selected = [...savedCars.map((item) => ({ itemType: 'car', itemSlug: item.slug })), ...savedHomes.map((item) => ({ itemType: 'home', itemSlug: item.slug }))]; const message = document.getElementById('order-message')?.value || ''; const responses = await Promise.all(selected.map((item) => fetch('http://localhost:8080/api/orders', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...item, customerMessage: message }) }))); if (responses.every((response) => response.ok)) { setOrderMessage('Pedido creado correctamente. Te contactaremos pronto.'); setTimeout(() => setOrderOpen(false), 1200) } else setOrderMessage('No se pudo crear el pedido. Comprueba tu sesión.') }}>Enviar pedido</button>{orderMessage && <small className="order-message">{orderMessage}</small>}</div></div>}</section>
 }
 
 function CarResultCard({ car, onSave }) {
@@ -546,6 +549,70 @@ function PropertyDetailGalleryReference({ propertyId }) {
   </section>
 }
 
-function App() { return <ThemeProvider theme={portalTheme}><Layout><Routes><Route path="/" element={<HomeShowcase />} /><Route path="/inmobiliarias" element={<HomesPageEnhanced />} /><Route path="/inmobiliarias/:propertyId" element={<PropertyDetailGalleryReference />} /><Route path="/alquileres" element={<HomesPageEnhanced />} /><Route path="/coches" element={<CarsPageEnhanced />} /><Route path="/coches/:carId" element={<CarDetailRoute />} /><Route path="/publicar" element={<PublishPage />} /><Route path="/acceso" element={<AccessPage />} /><Route path="/registro" element={<RegisterPage />} /><Route path="/guardados" element={<SavedPage />} /></Routes></Layout></ThemeProvider> }
+function App() { return <ThemeProvider theme={portalTheme}><Layout><Routes><Route path="/" element={<HomeShowcase />} /><Route path="/inmobiliarias" element={<HomesPageEnhanced />} /><Route path="/inmobiliarias/:propertyId" element={<PropertyDetailGalleryReference />} /><Route path="/alquileres" element={<HomesPageEnhanced />} /><Route path="/coches" element={<CarsPageEnhanced />} /><Route path="/coches/:carId" element={<CarDetailRoute />} /><Route path="/publicar" element={<PublishPage />} /><Route path="/acceso" element={<AccessPage />} /><Route path="/registro" element={<RegisterPage />} /><Route path="/guardados" element={<SavedPage />} /><Route path="/admin" element={<AdminPage />} /></Routes></Layout></ThemeProvider> }
 
 createRoot(document.getElementById('root')).render(<React.StrictMode><BrowserRouter><App /></BrowserRouter></React.StrictMode>)
+function AdminPage() {
+  const navigate = useNavigate()
+  const [form, setForm] = useState({ email: '', password: '' })
+  const [session, setSession] = useState(() => getPortalSession())
+  const [error, setError] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [activePanel, setActivePanel] = useState('')
+  const updateField = (event) => setForm((current) => ({ ...current, [event.target.name]: event.target.value }))
+  const submitAdminLogin = async (event) => {
+    event.preventDefault(); setError(''); setSaving(true)
+    try {
+      const response = await fetch('http://localhost:8080/api/users/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify(form) })
+      const result = await response.json()
+      if (!response.ok) throw new Error(result.message || 'No se pudo iniciar sesión.')
+      if (result.role !== 'ADMIN') throw new Error('Esta cuenta no tiene permisos de administrador.')
+      localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(result)); setSession(result)
+    } catch (loginError) { setError(loginError.message) } finally { setSaving(false) }
+  }
+  if (!session || session.role !== 'ADMIN') return <section className="access-page"><form className="access-card" onSubmit={submitAdminLogin}><span className="brand-mark">s</span><span className="eyebrow">ZONA ADMINISTRATIVA</span><h1>Acceso de administrador</h1><p>Introduce una cuenta con permisos ADMIN para continuar.</p><label>Correo electrónico<input type="email" name="email" value={form.email} onChange={updateField} required /></label><label>Contraseña<input type="password" name="password" value={form.password} onChange={updateField} required /></label>{error && <small style={{ color: '#b42318' }}>{error}</small>}<button className="primary-action" type="submit" disabled={saving}>{saving ? 'Comprobando…' : 'Entrar al panel'}</button><button type="button" className="secondary-action" onClick={() => navigate('/')}>Volver al portal</button></form></section>
+return <section className="admin-dashboard"><aside className="admin-sidebar"><div className="admin-sidebar-brand"><span className="brand-mark">s</span><div><strong>Portal Sila</strong><small>Administración</small></div></div><nav className="admin-menu"><button className="active" onClick={() => setActivePanel('')}>▦ <span>Resumen</span></button><button onClick={() => setActivePanel('cars')}>🚗 <span>Vehículos</span></button><button onClick={() => setActivePanel('properties')}>⌂ <span>Viviendas</span></button><button disabled>▣ <span>Pedidos</span></button><button disabled>♙ <span>Usuarios</span></button></nav><button className="admin-logout" onClick={() => { localStorage.removeItem(SESSION_STORAGE_KEY); setSession(null) }}>Cerrar sesión</button></aside><main className="admin-main"><header className="admin-topbar"><div><span className="eyebrow">PANEL ADMINISTRATIVO</span><h1>{activePanel === 'cars' ? 'Gestión de vehículos' : activePanel === 'properties' ? 'Gestión de viviendas' : `Hola, ${session.username}`}</h1><p>{activePanel === 'cars' ? 'Administra el catálogo de coches publicados.' : activePanel === 'properties' ? 'Administra el catálogo de viviendas publicadas.' : 'Controla el contenido y las operaciones del portal.'}</p></div><div className="admin-user-badge"><span>{(session.username || 'A').slice(0, 1).toUpperCase()}</span><strong>{session.username}</strong></div></header>{activePanel === 'cars' ? <AdminCarsPanel /> : activePanel === 'properties' ? <AdminPropertiesPanel /> : <><div className="admin-stat-grid"><article className="admin-stat-card"><span className="admin-stat-icon car">🚗</span><div><small>Vehículos publicados</small><strong>{cars.length}</strong><span>Catálogo activo</span></div></article><article className="admin-stat-card"><span className="admin-stat-icon home">⌂</span><div><small>Viviendas publicadas</small><strong>{homes.length}</strong><span>Inventario disponible</span></div></article><article className="admin-stat-card"><span className="admin-stat-icon order">▣</span><div><small>Pedidos pendientes</small><strong>0</strong><span>Sin solicitudes nuevas</span></div></article><article className="admin-stat-card"><span className="admin-stat-icon user">♙</span><div><small>Usuarios registrados</small><strong>—</strong><span>Próximamente</span></div></article></div><section className="admin-welcome-card"><div><span className="eyebrow">CENTRO DE CONTROL</span><h2>Gestiona tu marketplace desde un solo lugar</h2><p>Selecciona una sección del menú para revisar y actualizar el contenido de Portal Sila y Liam.</p></div><button className="primary-action" onClick={() => setActivePanel('cars')}>Gestionar vehículos</button></section><div className="admin-shortcuts"><button onClick={() => setActivePanel('cars')}><span>🚗</span><div><strong>Catálogo de coches</strong><small>Crear, editar y eliminar anuncios</small></div><b>→</b></button><button onClick={() => setActivePanel('properties')}><span>⌂</span><div><strong>Catálogo de viviendas</strong><small>Crear, editar y eliminar anuncios</small></div><b>→</b></button></div></>}</main></section>
+}
+function AdminPropertiesPanel() {
+  const emptyProperty = { slug: '', title: '', city: 'Malabo', description: '', priceXaf: '', rooms: '', propertyType: 'Piso', extra: '', tag: 'Verificada', imageUrl: '' }
+  const [properties, setProperties] = useState([])
+  const [form, setForm] = useState(emptyProperty)
+  const [editingSlug, setEditingSlug] = useState('')
+  const [message, setMessage] = useState('')
+  const [loading, setLoading] = useState(false)
+  const loadProperties = () => fetch('http://localhost:8080/api/admin/properties', { credentials: 'include' }).then((response) => { if (!response.ok) throw new Error('No se pudieron cargar las viviendas.') ; return response.json() }).then(setProperties).catch((error) => setMessage(error.message))
+  useEffect(() => { loadProperties() }, [])
+  const saveProperty = async (event) => {
+    event.preventDefault(); setLoading(true); setMessage('')
+    const editing = Boolean(editingSlug)
+    const response = await fetch(editing ? `http://localhost:8080/api/admin/properties/${editingSlug}` : 'http://localhost:8080/api/admin/properties', { method: editing ? 'PUT' : 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...form, priceXaf: Number(form.priceXaf), rooms: Number(form.rooms) }) })
+    if (!response.ok) { const result = await response.json().catch(() => ({})); setMessage(result.message || 'No se pudo guardar la vivienda.'); setLoading(false); return }
+    setForm(emptyProperty); setEditingSlug(''); setMessage('Vivienda guardada correctamente.'); setLoading(false); loadProperties()
+  }
+  const editProperty = (property) => { setForm({ ...property, priceXaf: String(property.priceXaf || ''), rooms: String(property.rooms || '') }); setEditingSlug(property.slug) }
+  const deleteProperty = async (slug) => { if (!window.confirm('¿Eliminar esta vivienda?')) return; const response = await fetch(`http://localhost:8080/api/admin/properties/${slug}`, { method: 'DELETE', credentials: 'include' }); if (response.ok) loadProperties(); else setMessage('No se pudo eliminar la vivienda.') }
+  const update = (field) => (event) => setForm((current) => ({ ...current, [field]: event.target.value }))
+  return <article className="saved-card admin-catalog-card"><div style={{ padding: 24 }}><span className="eyebrow">CATÁLOGO</span><h2>Gestionar viviendas</h2><form onSubmit={saveProperty} className="admin-car-form"><input placeholder="Slug" value={form.slug} onChange={update('slug')} required /><input placeholder="Título" value={form.title} onChange={update('title')} required /><input placeholder="Ciudad" value={form.city} onChange={update('city')} required /><input type="number" placeholder="Precio XAF" value={form.priceXaf} onChange={update('priceXaf')} required /><input type="number" placeholder="Habitaciones" value={form.rooms} onChange={update('rooms')} required /><input placeholder="Tipo de vivienda" value={form.propertyType} onChange={update('propertyType')} /><input placeholder="Extra" value={form.extra} onChange={update('extra')} /><input placeholder="Etiqueta" value={form.tag} onChange={update('tag')} /><input placeholder="URL de imagen" value={form.imageUrl} onChange={update('imageUrl')} /><textarea placeholder="Descripción" value={form.description} onChange={update('description')} /><div><button className="primary-action" type="submit" disabled={loading}>{loading ? 'Guardando…' : editingSlug ? 'Actualizar vivienda' : 'Crear vivienda'}</button>{editingSlug && <button className="secondary-action" type="button" onClick={() => { setForm(emptyProperty); setEditingSlug('') }}>Cancelar</button>}</div></form>{message && <p>{message}</p>}<div className="admin-car-list">{properties.map((property) => <div key={property.slug} className="admin-car-row"><div><strong>{property.title}</strong><small>{property.city} · {Number(property.priceXaf).toLocaleString('es-ES')} XAF · {property.rooms} hab.</small></div><div><button className="secondary-action" type="button" onClick={() => editProperty(property)}>Editar</button><button className="secondary-action" type="button" onClick={() => deleteProperty(property.slug)}>Eliminar</button></div></div>)}</div></div></article>
+}
+function AdminCarsPanel() {
+  const emptyCar = { slug: '', title: '', city: 'Malabo', description: '', priceXaf: '', year: '', mileageKm: '', tag: 'Verificado', imageUrl: '' }
+  const [cars, setCars] = useState([])
+  const [form, setForm] = useState(emptyCar)
+  const [editing, setEditing] = useState(false)
+  const [message, setMessage] = useState('')
+  const loadCars = () => fetch('http://localhost:8080/api/admin/cars', { credentials: 'include' }).then((response) => { if (!response.ok) throw new Error('No se pudieron cargar los coches.') ; return response.json() }).then(setCars).catch((error) => setMessage(error.message))
+  useEffect(() => { loadCars() }, [])
+  const saveCar = async (event) => { event.preventDefault(); const method = editing ? 'PUT' : 'POST'; const url = editing ? `http://localhost:8080/api/admin/cars/${form.slug}` : 'http://localhost:8080/api/admin/cars'; const response = await fetch(url, { method, credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...form, priceXaf: Number(form.priceXaf), year: Number(form.year), mileageKm: Number(form.mileageKm) }) }); if (!response.ok) { setMessage('No se pudo guardar el coche.'); return } setForm(emptyCar); setEditing(false); setMessage('Coche guardado correctamente.'); loadCars() }
+  const editCar = (car) => { setForm({ ...car, priceXaf: String(car.priceXaf || ''), year: String(car.year || ''), mileageKm: String(car.mileageKm || '') }); setEditing(true) }
+  const deleteCar = async (slug) => { if (!window.confirm('¿Eliminar este coche?')) return; const response = await fetch(`http://localhost:8080/api/admin/cars/${slug}`, { method: 'DELETE', credentials: 'include' }); if (response.ok) loadCars(); else setMessage('No se pudo eliminar el coche.') }
+  const update = (field) => (event) => setForm((current) => ({ ...current, [field]: event.target.value }))
+  return <article className="saved-card admin-catalog-card"><div style={{ padding: 24 }}><span className="eyebrow">CATÁLOGO</span><h2>Gestionar coches</h2><form onSubmit={saveCar} className="admin-car-form"><input placeholder="Slug" value={form.slug} onChange={update('slug')} required /><input placeholder="Título" value={form.title} onChange={update('title')} required /><input placeholder="Ciudad" value={form.city} onChange={update('city')} required /><input type="number" placeholder="Precio XAF" value={form.priceXaf} onChange={update('priceXaf')} required /><input type="number" placeholder="Año" value={form.year} onChange={update('year')} required /><input type="number" placeholder="Kilómetros" value={form.mileageKm} onChange={update('mileageKm')} required /><input placeholder="Etiqueta" value={form.tag} onChange={update('tag')} /><input placeholder="URL de imagen" value={form.imageUrl} onChange={update('imageUrl')} /><textarea placeholder="Descripción" value={form.description} onChange={update('description')} /><div><button className="primary-action" type="submit">{editing ? 'Actualizar coche' : 'Crear coche'}</button>{editing && <button className="secondary-action" type="button" onClick={() => { setForm(emptyCar); setEditing(false) }}>Cancelar</button>}</div></form>{message && <p>{message}</p>}<div className="admin-car-list">{cars.map((car) => <div key={car.slug} className="admin-car-row"><div><strong>{car.title}</strong><small>{car.city} · {Number(car.priceXaf).toLocaleString('es-ES')} XAF</small></div><div><button className="secondary-action" type="button" onClick={() => editCar(car)}>Editar</button><button className="secondary-action" type="button" onClick={() => deleteCar(car.slug)}>Eliminar</button></div></div>)}</div></div></article>
+}
+
+if (typeof window !== 'undefined' && !window.__portalFetchConfigured) {
+  const nativeFetch = window.fetch.bind(window)
+  window.fetch = (input, init = {}) => input.toString().startsWith('http://localhost:8080')
+    ? nativeFetch(input, { ...init, credentials: 'include' })
+    : nativeFetch(input, init)
+  window.__portalFetchConfigured = true
+}

@@ -1,6 +1,8 @@
 package com.silayliam.portal.user;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -22,6 +24,8 @@ public class User {
     private String email;
     @SuppressWarnings("unused")
     private String passwordHash;
+    @Enumerated(EnumType.STRING)
+    private Role role = Role.USER;
 
     protected User() {
     }
@@ -44,6 +48,7 @@ public class User {
     public String getPhone() { return phone; }
     public String getDni() { return dni; }
     public String getEmail() { return email; }
+    public Role getRole() { return role == null ? Role.USER : role; }
 
     public boolean passwordMatches(String rawPassword, PasswordEncoder passwordEncoder) {
         return passwordEncoder.matches(rawPassword, passwordHash);

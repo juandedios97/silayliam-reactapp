@@ -52,4 +52,14 @@ public class Property {
     public String getExtra() { return extra; }
     public String getTag() { return tag; }
     public String getImageUrl() { return imageUrl; }
+    public void setSlug(String slug) { this.slug = slug; }
+    public void setTitle(String title) { this.title = title; }
+    public void setCity(String city) { this.city = city; }
+    public void setDescription(String description) { this.description = description; }
+    public void setPriceXaf(Long priceXaf) { this.priceXaf = priceXaf; }
+    public void setRooms(Integer rooms) { this.rooms = rooms; }
+    public void setPropertyType(String propertyType) { this.propertyType = propertyType; }
+    public void setExtra(String extra) { this.extra = extra; }
+    public void setTag(String tag) { this.tag = tag; }
+    public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
 }

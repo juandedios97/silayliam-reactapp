@@ -1,5 +1,5 @@
+com\silayliam\portal\PortalBackendApplication.class
+com\silayliam\portal\car\CarDataSeeder.class
 com\silayliam\portal\car\CarRepository.class
 com\silayliam\portal\car\CarController.class
-com\silayliam\portal\car\CarDataSeeder.class
 com\silayliam\portal\car\Car.class
-com\silayliam\portal\PortalBackendApplication.class
