@@ -109,7 +109,8 @@ function PortalFooter() {
 }
 
 function ShowcaseHeader() {
-  return <div className="showcase-header"><Link to="/" className="showcase-logo"><span>PORTAL</span><b>SILA</b></Link><nav><Link to="/coches">Coches</Link><Link to="/inmobiliarias">Viviendas</Link><Link to="/publicar">Publica</Link><Link to="/">Guías</Link></nav><div className="showcase-header-actions"><IconButton aria-label="Guardados" component={Link} to="/guardados"><FavoriteBorder /></IconButton><IconButton aria-label="Mi cuenta" component={Link} to="/acceso"><Person /></IconButton><Link to="/coches" className="showcase-order-button">Explorar</Link></div></div>
+  const savedCount = useSavedCount()
+  return <div className="showcase-header"><Link to="/" className="showcase-logo"><span>PORTAL</span><b>SILA</b></Link><nav><Link to="/coches">Coches</Link><Link to="/inmobiliarias">Viviendas</Link><Link to="/publicar">Publica</Link><Link to="/">Guías</Link></nav><div className="showcase-header-actions"><IconButton aria-label="Guardados" component={Link} to="/guardados"><Badge badgeContent={savedCount} color="secondary"><FavoriteBorder /></Badge></IconButton><IconButton aria-label="Mi cuenta" component={Link} to="/acceso"><Person /></IconButton><Link to="/coches" className="showcase-order-button">Explorar</Link></div></div>
 }
 
 function LegacyLayout({ children }) {
@@ -177,7 +178,6 @@ function HomeShowcase() {
   const slide = slides[activeSlide]
   const detailPath = slide.type === 'Coche' ? `/coches/${slide.slug}` : `/inmobiliarias/${slide.slug}`
   const moveSlide = (direction) => setActiveSlide((current) => (current + direction + slides.length) % slides.length)
-run 
   return <div className="showcase-page">
     <section className="showcase-hero">
       <div className="showcase-hero-topline"><span>GUINEA ECUATORIAL</span><span>{slide.eyebrow}</span></div>
@@ -286,6 +286,30 @@ function storeSavedAnnouncement(kind, slug) {
   window.dispatchEvent(new Event('portal-saved-updated'))
 }
 
+function readSavedAnnouncements() {
+  const read = (key) => {
+    try { return JSON.parse(localStorage.getItem(key) || '[]') } catch { return [] }
+  }
+  return { cars: read('portal-sila-saved-cars'), homes: read('portal-sila-saved-homes') }
+}
+
+function useSavedCount() {
+  const [count, setCount] = useState(() => {
+    const saved = readSavedAnnouncements()
+    return saved.cars.length + saved.homes.length
+  })
+  useEffect(() => {
+    const refresh = () => {
+      const saved = readSavedAnnouncements()
+      setCount(saved.cars.length + saved.homes.length)
+    }
+    window.addEventListener('portal-saved-updated', refresh)
+    window.addEventListener('storage', refresh)
+    return () => { window.removeEventListener('portal-saved-updated', refresh); window.removeEventListener('storage', refresh) }
+  }, [])
+  return count
+}
+
 function requestSave(kind, slug, navigate) {
   if (!getPortalSession()) { savePendingAnnouncement(kind, slug); navigate('/acceso'); return false }
   storeSavedAnnouncement(kind, slug)
@@ -351,7 +375,23 @@ function RegisterPage() {
 }
 
 function SavedPage() {
-  return <section className="access-page"><div className="access-card"><span className="auth-heart">♡</span><span className="eyebrow">TUS GUARDADOS</span><h1>Aún no tienes favoritos</h1><p>Guarda coches y viviendas para volver a encontrarlos fácilmente.</p><Link to="/coches" className="primary-action">Explorar coches</Link></div></section>
+  const [saved, setSaved] = useState(() => readSavedAnnouncements())
+  const refresh = () => setSaved(readSavedAnnouncements())
+  useEffect(() => {
+    window.addEventListener('portal-saved-updated', refresh)
+    return () => window.removeEventListener('portal-saved-updated', refresh)
+  }, [])
+  const savedCars = cars.filter((car) => saved.cars.includes(car.slug))
+  const savedHomes = homes.filter((home) => saved.homes.includes(home.slug))
+  const total = savedCars.length + savedHomes.length
+  const removeSaved = (kind, slug) => {
+    const key = kind === 'car' ? 'portal-sila-saved-cars' : 'portal-sila-saved-homes'
+    const current = kind === 'car' ? saved.cars : saved.homes
+    localStorage.setItem(key, JSON.stringify(current.filter((item) => item !== slug)))
+    window.dispatchEvent(new Event('portal-saved-updated'))
+  }
+  if (!total) return <section className="access-page"><div className="access-card"><span className="auth-heart">♡</span><span className="eyebrow">TUS GUARDADOS</span><h1>Aún no tienes favoritos</h1><p>Guarda coches y viviendas para volver a encontrarlos fácilmente.</p><Link to="/coches" className="primary-action">Explorar coches</Link></div></section>
+  return <section className="saved-page"><div className="saved-page-header"><div><span className="eyebrow">TUS GUARDADOS</span><h1>Tu carrito de anuncios</h1><p>{total} {total === 1 ? 'anuncio guardado' : 'anuncios guardados'} para preparar tu pedido.</p></div><button className="primary-action" onClick={() => alert('Módulo de pedido próximamente')}>Crear pedido</button></div><div className="saved-grid">{[...savedCars.map((item) => ({ item, kind: 'car' })), ...savedHomes.map((item) => ({ item, kind: 'home' }))].map(({ item, kind }) => <article className="saved-card" key={`${kind}-${item.slug}`}><Link to={kind === 'car' ? `/coches/${item.slug}` : `/inmobiliarias/${item.slug}`}><img src={item.image} alt={item.title} /><div><span className="eyebrow">{kind === 'car' ? 'COCHE' : 'VIVIENDA'}</span><h2>{item.title}</h2><p>{item.meta}</p><strong>{item.price}</strong></div></Link><button className="saved-remove" onClick={() => removeSaved(kind, item.slug)}>Eliminar</button></article>)}</div></section>
 }
 
 function CarResultCard({ car, onSave }) {
@@ -465,11 +505,12 @@ function PortalHeaderSearch() {
 function Layout({ children }) {
   const { pathname } = useLocation()
   const isHome = pathname === '/'
+  const savedCount = useSavedCount()
   return <div className="app-shell">
     {isHome ? <div className="showcase-shell"><ShowcaseHeader /></div> : <AppBar position="static" elevation={0} className="mui-topbar"><Toolbar className="mui-toolbar">
       <Link to="/" className="brand" aria-label="Portal Sila y Liam"><span className="brand-mark">s</span></Link>
       <div className="header-search"><PortalHeaderSearch /></div>
-      <IconButton component={Link} to="/guardados" aria-label="Carrito" className="mui-cart-button"><Badge badgeContent={0} color="secondary"><ShoppingCart /></Badge></IconButton>
+      <IconButton component={Link} to="/guardados" aria-label="Carrito" className="mui-cart-button"><Badge badgeContent={savedCount} color="secondary"><ShoppingCart /></Badge></IconButton>
     </Toolbar></AppBar>}
     <main>{children}</main><MobileNav />
     <PortalFooter />
